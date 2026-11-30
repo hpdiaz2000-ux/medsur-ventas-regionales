@@ -76,11 +76,43 @@ En una empresa real no se publicaría abierto: se compartiría como **App de Pow
 - **Rendimiento antes que adorno.** El prototipo usaba muchos visuales personalizados (Deneb / Vega-Lite). Se reemplazaron por **visuales nativos** porque cargan al instante; solo se mantuvieron dos donde el diseño lo justificaba (el anillo y los clientes que suben y bajan).
 - **El prototipo antes que el tablero.** Primero se diseñó un demo en HTML; el tablero de Power BI se construyó para replicarlo.
 
-## Cómo está construido
+## Cómo lo construimos
 
-- **Power BI Desktop:** modelo estrella, Power Query, DAX (medidas organizadas por carpetas: ventas, flujo de la plata, operación, producto y cliente, rentabilidad, textos y tema).
-- **Visuales nativos** más dos visuales **Deneb** (Vega-Lite).
-- **Publicado** con *Publicar en la web* del servicio Power BI.
+🧭 **[Abrir el mapa de linaje interactivo](https://hpdiaz2000-ux.github.io/medsur-ventas-regionales/)**: haz clic en cualquier visual y se ilumina su camino desde las tablas, con la explicación en palabras simples (sin fórmulas).
+
+**En cifras:** 18 tablas · 158 medidas · 33 visuales y controles · 3 páginas.
+
+### 1. Primero el diseño
+Antes de abrir Power BI se diseñó un prototipo en HTML con el resultado esperado: qué pregunta responde cada página, qué tarjetas van arriba y qué colores se usan. Ese prototipo fue la vara para decir "quedó listo".
+
+### 2. El modelo: un esquema estrella
+- **5 tablas de hechos:** Pedidos (una fila por línea de pedido, con montos, estados y fechas), Cotizaciones, Notas de crédito, Gastos y Metas.
+- **6 dimensiones:** Calendario, Clientes, Productos, Vendedores, Países y Canales. Todas filtran a las tablas de hechos en una sola dirección.
+- **Dos fechas en Pedidos:** la de pedido (relación activa) y la de factura (relación inactiva). Las medidas de facturación activan la segunda solo cuando la necesitan.
+- **Tablas auxiliares** para lo que un gráfico común no trae: las 6 etapas del flujo de la plata, las 10 etapas del estado de resultados, los conceptos de gasto, la lista fija de categorías y el tema claro u oscuro.
+
+### 3. Las medidas, en tres capas
+1. **Cálculo** (carpetas *Ventas, Flujo de la plata, Operación, Producto y cliente, Rentabilidad*): sumar, dividir y comparar con el año anterior. Todas las comparaciones usan la **misma fecha de corte**, para que el año anterior no tenga ventaja por tener el mes completo.
+2. **Presentación** (*Textos*): convierten números en lo que se lee en pantalla, como "US$ 8,8 M · 98 % de lo entregado", flechas ▲▼ y colores de semáforo.
+3. **Tema** (*Tema*): cinco medidas de color que devuelven un valor para modo claro y otro para oscuro.
+
+Ejemplo de camino, *Notas de crédito por motivo*: la tabla **NotasCredito** → la medida **Notas de crédito** (suma) → **Etiqueta NC Motivo** (arma "US$ 9,2 k") y **Eje Max NC** (alarga la escala para que la etiqueta quepa) → el gráfico de barras.
+
+### 4. Trucos que vale la pena copiar
+- **Un gráfico de barras convertido en embudo:** una tabla de etapas más una medida con `SWITCH` que devuelve el monto de cada etapa.
+- **Cascada con gráfico combinado:** una serie invisible levanta cada barra y las etiquetas van en líneas invisibles, para que no se corten.
+- **Color por categoría donde Power BI no lo permite:** una serie por categoría, cada una con su color fijo; solo la elegida trae datos.
+- **Etiquetas que nunca se salen del gráfico:** una medida de "eje máximo" agranda la escala un 80 %.
+- **Valor solo al final de la línea:** una medida detecta el último mes con venta y escribe el porcentaje solo ahí.
+
+### 5. Lecciones aprendidas
+- Los visuales personalizados son flexibles, pero cada uno arranca su motor al cambiar de página. Pasar a nativos dejó dos de las tres páginas cargando al instante.
+- Antes de culpar al tablero, mide en otro equipo: en un PC más nuevo la página más pesada carga en unos 2 segundos.
+- Los marcadores guardan **todo** el estado. Si un texto desaparece en un modo, casi siempre el filtro de tema quedó guardado al revés.
+- Los botones de segmentación tienen estados por separado (seleccionado, al pasar el mouse, presionado); hay que formatear cada combinación.
+
+### Herramientas
+Power BI Desktop (Power Query, DAX), visuales nativos, Deneb (Vega-Lite) y el servicio Power BI con *Publicar en la web*.
 
 ## Próximos pasos (v2.0)
 
